@@ -1,3 +1,4 @@
+import ConciliacionSellos from "@/components/conciliacion/ConciliacionSellos";
 import FiltroArea from "@/components/FiltroArea";
 import FiltroRpe from "@/components/FiltroRpe";
 import SubirExcel from "@/components/SubirExcel";
@@ -40,6 +41,8 @@ export default function Sellos() {
     filtroArea,
     filtroRpe,
     rpes,
+    rpeSeleccionado,
+    sellosDelRpe,
     cargando,
     filtrarPorEstado,
     filtrarPorArea,
@@ -110,6 +113,8 @@ export default function Sellos() {
               <SelectItem value="A tiempo">A tiempo</SelectItem>
             </SelectContent>
           </Select>
+
+          <ConciliacionSellos rpe={rpeSeleccionado} sellos={sellosDelRpe} />
 
           <Tooltip>
             <TooltipTrigger>

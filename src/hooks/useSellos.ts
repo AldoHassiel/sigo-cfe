@@ -104,12 +104,23 @@ function useSellos() {
   // RPE sin repetir, ordenados, para las sugerencias del filtro
   const rpes = [...new Set(todosLosSellos.map((sello) => sello.rpe))].sort();
 
+  // RPE elegido de forma exacta en el filtro (habilita la conciliación en PDF)
+  const textoRpe = filtroRpe.trim().toUpperCase();
+  const rpeSeleccionado = rpes.includes(textoRpe) ? textoRpe : null;
+
+  // Todos los sellos del RPE elegido, sin aplicar los filtros de área o estado
+  const sellosDelRpe = rpeSeleccionado
+    ? todosLosSellos.filter((sello) => sello.rpe === rpeSeleccionado)
+    : [];
+
   return {
     sellos,
     filtroEstado,
     filtroArea,
     filtroRpe,
     rpes,
+    rpeSeleccionado,
+    sellosDelRpe,
     cargando,
     filtrarPorEstado,
     filtrarPorArea: setFiltroArea,
