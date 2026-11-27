@@ -1,12 +1,5 @@
 import type { Sello } from "@/types/sellos";
 
-// Réplica de las fórmulas de la hoja "CONCILIACIÓN S" del Excel
-
-/**
- * Columna "EN TIEMPO / VENCIDO":
- * EM vence después de 29 días y MR después de 6 días con el sello.
- * Si el movimiento no es EM ni MR, se deja vacío (igual que el Excel).
- */
 export function situacionSello(sello: Sello): "VENCIDO" | "EN TIEMPO" | "" {
   const movimiento = sello.ultimomovimiento.trim();
   const dias = sello.dias_con_sello;
@@ -18,14 +11,12 @@ export function situacionSello(sello: Sello): "VENCIDO" | "EN TIEMPO" | "" {
   return "";
 }
 
-/** Texto "0 MR, 4 EM": sellos pendientes de instalar según SIMED. */
 export function resumenPendientes(sellos: Sello[]): string {
   const mr = sellos.filter((s) => s.ultimomovimiento.includes("MR")).length;
   const em = sellos.filter((s) => s.ultimomovimiento.includes("EM")).length;
   return `${mr} MR, ${em} EM`;
 }
 
-/** "2026-08-21" → "21/08/2026" */
 export function formatearFecha(fecha: string): string {
   const [anio, mes, dia] = fecha.slice(0, 10).split("-");
   return anio && mes && dia ? `${dia}/${mes}/${anio}` : fecha;

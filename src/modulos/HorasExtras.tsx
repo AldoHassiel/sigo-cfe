@@ -33,7 +33,6 @@ const estiloFondoFila = {
 
 const TODAS_LAS_SEMANAS = "todas";
 
-// "2026-08-31" -> "31/08 – 06/09/2026" (de lunes a domingo)
 function formatearSemana(lunes: string) {
   const inicio = parseISO(lunes);
   return `${format(inicio, "dd/MM")} – ${format(addDays(inicio, 6), "dd/MM/yyyy")}`;

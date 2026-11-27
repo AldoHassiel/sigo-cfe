@@ -1,6 +1,5 @@
 import type { SVGProps } from "react";
 
-// Ícono de archivo PDF con el mismo trazo que los íconos de lucide
 export default function IconoPdf(props: SVGProps<SVGSVGElement>) {
   return (
     <svg

@@ -8,14 +8,11 @@ import {
 import { ChevronDownIcon, XIcon } from "lucide-react";
 
 interface Props {
-  // Lista de RPE disponibles para sugerir
   rpes: string[];
-  // Texto actual del filtro (lo que se escribió o se eligió)
   valor: string;
   onRpeChange: (texto: string) => void;
 }
 
-// Sugiere los RPE que contienen lo que se va escribiendo
 function coincideRpe(rpe: string, busqueda: string) {
   return rpe.toLowerCase().includes(busqueda.trim().toLowerCase());
 }

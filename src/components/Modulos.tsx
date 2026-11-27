@@ -1,14 +1,15 @@
 import ModuloCard from "./ModuloCard";
-import { CATALOGO } from "@/modulos/catalogo";
+import type { Modulo } from "@/modulos/catalogo";
 
 interface Props {
+  modulos: Modulo[];
   onAbrir: (id: string) => void;
 }
 
-export default function Modulos({ onAbrir }: Props) {
+export default function Modulos({ modulos, onAbrir }: Props) {
   return (
     <div className="flex flex-wrap gap-4">
-      {CATALOGO.map((m) => (
+      {modulos.map((m) => (
         <ModuloCard
           key={m.id}
           titulo={m.titulo}

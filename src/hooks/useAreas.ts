@@ -23,10 +23,8 @@ function useAreas() {
       setAreas(datos.datos);
     } catch (error) {
       if (isAxiosError<APIRespuesta<null>>(error) && error.response) {
-        // Errores mandados por la api
         console.error(error.response.data.mensaje);
       } else {
-        // Errores al intentar hacer la peticion
         console.error("No se pudieron obtener las áreas: " + error);
       }
     } finally {

@@ -82,7 +82,6 @@ function useMedidores() {
 
   function eliminarMedidores() {
     setTodosLosMedidores([]);
-    // Limpia los filtros para que se muestre la pantalla de subir Excel
     setFiltroEstado("");
     setFiltroArea(null);
     setFiltroRpe("");
@@ -92,7 +91,6 @@ function useMedidores() {
     obtenerMedidores();
   }, []);
 
-  // Aplica todos los filtros a la vez; si un filtro está vacío, no descarta nada
   const medidores = todosLosMedidores.filter(
     (medidor) =>
       (!filtroEstado || medidor.estado === filtroEstado) &&
@@ -101,7 +99,6 @@ function useMedidores() {
         medidor.rpe.toLowerCase().includes(filtroRpe.trim().toLowerCase())),
   );
 
-  // RPE sin repetir, ordenados, para las sugerencias del filtro
   const rpes = [...new Set(todosLosMedidores.map((medidor) => medidor.rpe))].sort();
 
   return {

@@ -10,11 +10,9 @@ import useAreas from "@/hooks/useAreas";
 import type { Area } from "@/types/areas";
 
 interface Props {
-  // Recibe el código del área elegida, o null si se limpió el filtro
   onAreaChange: (idArea: string | null) => void;
 }
 
-// Busca coincidencias tanto en el código (DB07E) como en el nombre del área
 function coincideArea(area: Area, busqueda: string) {
   const texto = busqueda.trim().toLowerCase();
   return (

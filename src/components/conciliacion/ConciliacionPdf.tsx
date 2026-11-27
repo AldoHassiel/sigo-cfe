@@ -14,10 +14,6 @@ import {
 } from "@/lib/conciliacion";
 import type { Sello } from "@/types/sellos";
 
-// Formato de la hoja "CONCILIACIÓN S" del Excel, replicado con React PDF.
-
-// Desactiva la división de palabras con guion (ej. "SEL-LO"):
-// si un texto no cabe, pasa completo al siguiente renglón.
 Font.registerHyphenationCallback((palabra) => [palabra]);
 
 export interface DatosConciliacion {
@@ -29,10 +25,8 @@ export interface DatosConciliacion {
 
 const MICRONEGOCIO = "GESCOM";
 const PERIODO_INICIO = "01/01/2015";
-// El formato del Excel tiene 54 renglones; se rellenan con renglones vacíos
 const FILAS_MINIMAS = 54;
 
-// Anchos de columna en puntos (la tabla mide 502 pt en carta vertical)
 const ANCHO = {
   numSello: 66,
   codigo: 52,
@@ -135,7 +129,7 @@ const s = StyleSheet.create({
     marginTop: 8,
     paddingHorizontal: 10,
   },
-  firma: { width: 185, alignItems: "center" },
+  firma: { width: 185, alignItems: "center", paddingTop: 20 },
   lineaFirma: { width: "100%", borderTopWidth: 0.75, marginBottom: 2 },
   textoFirma: { fontFamily: "Helvetica-Bold", fontSize: 6.5 },
 });
@@ -144,7 +138,6 @@ interface PropsCelda {
   ancho: number;
   texto?: string | number;
   conDato: boolean;
-  // "numSello" usa letra más grande para el número de sello
   variante?: "numSello";
 }
 
@@ -183,7 +176,11 @@ function FilaSello({ sello }: { sello: Sello | null }) {
         conDato={conDato}
         variante="numSello"
       />
-      <Celda ancho={ANCHO.codigo} texto={sello?.codigosello} conDato={conDato} />
+      <Celda
+        ancho={ANCHO.codigo}
+        texto={sello?.codigosello}
+        conDato={conDato}
+      />
       <Celda ancho={ANCHO.area} texto={sello?.cvearea} conDato={conDato} />
       <Celda
         ancho={ANCHO.ultimoMov}
@@ -218,11 +215,7 @@ function FilaSello({ sello }: { sello: Sello | null }) {
         conDato={conDato}
       />
       <Celda ancho={ANCHO.sello} texto={sello?.sello} conDato={conDato} />
-      <Celda
-        ancho={ANCHO.tipo}
-        texto={sello?.tipo}
-        conDato={false}
-      />
+      <Celda ancho={ANCHO.tipo} texto={sello?.tipo} conDato={false} />
     </View>
   );
 }
@@ -248,7 +241,6 @@ export default function ConciliacionPdf({
           INSTALACION
         </Text>
 
-        {/* Micronegocio y supervisor */}
         <View style={s.fila}>
           <Text style={[s.etiqueta, { width: 92 }]}>MICRONEGOCIO :</Text>
           <Text style={[s.subrayado, { width: 42, marginLeft: 48 }]}>
@@ -259,7 +251,6 @@ export default function ConciliacionPdf({
           </Text>
         </View>
 
-        {/* Periodo y fecha de elaboración */}
         <View style={s.fila}>
           <Text style={[s.etiqueta, { width: 140 }]}>
             PERIODO COMPRENDIDO :
@@ -273,7 +264,6 @@ export default function ConciliacionPdf({
           </Text>
         </View>
 
-        {/* Trabajador */}
         <View style={[s.fila, { marginTop: 4, marginBottom: 2 }]}>
           <Text style={[s.etiqueta, { width: 200 }]}>TRABAJADOR :</Text>
           <Text style={[s.nombreTrabajador, { width: 240, marginLeft: 6 }]}>
@@ -281,13 +271,11 @@ export default function ConciliacionPdf({
           </Text>
         </View>
 
-        {/* RPE resaltado */}
         <View style={[s.fila, { marginBottom: 2 }]}>
           <Text style={[s.etiqueta, { width: 200 }]}>RPE:</Text>
           <Text style={[s.cajaRpe, { width: 240, marginLeft: 6 }]}>{rpe}</Text>
         </View>
 
-        {/* Pendientes según SIMED */}
         <View style={[s.fila, { alignItems: "center" }]}>
           <Text style={[s.etiqueta, { width: 115, textAlign: "center" }]}>
             SELLOS PENDIENTES DE INSTALAR SEGÚN SIMED
@@ -297,7 +285,6 @@ export default function ConciliacionPdf({
           </Text>
         </View>
 
-        {/* Tabla */}
         <View style={s.tabla}>
           <View style={s.filaTabla} fixed>
             <Encabezado ancho={ANCHO.numSello} texto="NUM  DE SELLO" />
@@ -306,18 +293,23 @@ export default function ConciliacionPdf({
             <Encabezado ancho={ANCHO.rpe} texto="RPE" />
             <Encabezado ancho={ANCHO.fecha} texto="FECHA ÚLTIMO MOVIMIENTO" />
             <Encabezado ancho={ANCHO.dias} texto="DÍAS CON SELLO" />
-            <Encabezado ancho={ANCHO.situacion} texto={"EN TIEMPO /\nVENCIDO"} />
+            <Encabezado
+              ancho={ANCHO.situacion}
+              texto={"EN TIEMPO /\nVENCIDO"}
+            />
             <Encabezado ancho={ANCHO.seguimiento} texto="SEGUIMIENTO" />
             <Encabezado ancho={ANCHO.sello} texto="SELLO" />
             <Encabezado ancho={ANCHO.tipo} texto="TIPO" />
           </View>
 
           {filas.map((sello, indice) => (
-            <FilaSello key={sello?.numsello ?? `vacia-${indice}`} sello={sello} />
+            <FilaSello
+              key={sello?.numsello ?? `vacia-${indice}`}
+              sello={sello}
+            />
           ))}
         </View>
 
-        {/* Firmas */}
         <View style={s.firmas} wrap={false}>
           <View style={s.firma}>
             <View style={s.lineaFirma} />

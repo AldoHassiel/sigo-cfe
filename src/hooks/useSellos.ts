@@ -82,7 +82,6 @@ function useSellos() {
 
   function eliminarSellos() {
     setTodosLosSellos([]);
-    // Limpia los filtros para que se muestre la pantalla de subir Excel
     setFiltroEstado("");
     setFiltroArea(null);
     setFiltroRpe("");
@@ -92,7 +91,6 @@ function useSellos() {
     obtenerSellos();
   }, []);
 
-  // Aplica todos los filtros a la vez; si un filtro está vacío, no descarta nada
   const sellos = todosLosSellos.filter(
     (sello) =>
       (!filtroEstado || sello.estado === filtroEstado) &&
@@ -101,14 +99,11 @@ function useSellos() {
         sello.rpe.toLowerCase().includes(filtroRpe.trim().toLowerCase())),
   );
 
-  // RPE sin repetir, ordenados, para las sugerencias del filtro
   const rpes = [...new Set(todosLosSellos.map((sello) => sello.rpe))].sort();
 
-  // RPE elegido de forma exacta en el filtro (habilita la conciliación en PDF)
   const textoRpe = filtroRpe.trim().toUpperCase();
   const rpeSeleccionado = rpes.includes(textoRpe) ? textoRpe : null;
 
-  // Todos los sellos del RPE elegido, sin aplicar los filtros de área o estado
   const sellosDelRpe = rpeSeleccionado
     ? todosLosSellos.filter((sello) => sello.rpe === rpeSeleccionado)
     : [];

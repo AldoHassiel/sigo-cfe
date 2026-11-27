@@ -11,7 +11,6 @@ function mensajeDeError(error: unknown, mensajePorDefecto: string): string {
   return mensajePorDefecto;
 }
 
-// Nombre guardado para el RPE, o null si todavía no tiene uno
 export async function obtenerNombreRpe(rpe: string): Promise<string | null> {
   try {
     const { data } = await api.get<APIRespuesta<Rpe>>(
@@ -26,7 +25,6 @@ export async function obtenerNombreRpe(rpe: string): Promise<string | null> {
   }
 }
 
-// Crea o actualiza el nombre del RPE y regresa el nombre como quedó guardado
 export async function guardarNombreRpe(
   rpe: string,
   nombre: string,

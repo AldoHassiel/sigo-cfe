@@ -4,6 +4,7 @@ import {
   obtenerNombreRpe,
   obtenerSupervisores,
 } from "@/api/conciliacion";
+import { registrarReporte } from "@/api/monitoreo";
 import IconoPdf from "@/components/conciliacion/IconoPdf";
 import { Button } from "@/components/ui/button";
 import {
@@ -28,13 +29,12 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useAuth } from "@/hooks/useAuth";
 import type { Supervisor } from "@/types/conciliacion";
 import type { Sello } from "@/types/sellos";
 
 interface Props {
-  // RPE elegido en el filtro; null si no hay uno exacto seleccionado
   rpe: string | null;
-  // Todos los sellos de ese RPE (sin los filtros de área o estado)
   sellos: Sello[];
 }
 
@@ -44,7 +44,6 @@ function descargarArchivo(blob: Blob, nombreArchivo: string) {
   enlace.href = url;
   enlace.download = nombreArchivo;
   enlace.click();
-  // Da tiempo a que el navegador inicie la descarga antes de liberar el archivo
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
@@ -56,6 +55,16 @@ export default function ConciliacionSellos({ rpe, sellos }: Props) {
   const [cargando, setCargando] = useState(false);
   const [generando, setGenerando] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { usuario } = useAuth();
+
+  function buscarUsuarioEnLista(lista: Supervisor[]) {
+    if (!usuario) return undefined;
+    const nombreSesion = usuario.nombre.trim().toUpperCase();
+    return (
+      lista.find((s) => s.id === usuario.id) ??
+      lista.find((s) => s.nombre.trim().toUpperCase() === nombreSesion)
+    );
+  }
 
   async function abrirModal() {
     if (!rpe) return;
@@ -66,17 +75,17 @@ export default function ConciliacionSellos({ rpe, sellos }: Props) {
     setCargando(true);
 
     try {
-      // Trae el nombre guardado del RPE y la lista de supervisores a la vez
       const [nombreGuardado, lista] = await Promise.all([
         obtenerNombreRpe(rpe),
         obtenerSupervisores(),
       ]);
       setNombre(nombreGuardado ?? "");
       setSupervisores(lista);
-      // Si el supervisor elegido antes ya no existe, se limpia la selección
-      setIdSupervisor((actual) =>
-        lista.some((s) => String(s.id) === actual) ? actual : null,
-      );
+      setIdSupervisor((actual) => {
+        if (lista.some((s) => String(s.id) === actual)) return actual;
+        const propio = buscarUsuarioEnLista(lista);
+        return propio ? String(propio.id) : null;
+      });
     } catch (e) {
       setError(e instanceof Error ? e.message : "No se pudieron cargar los datos.");
     } finally {
@@ -93,7 +102,6 @@ export default function ConciliacionSellos({ rpe, sellos }: Props) {
     setError(null);
 
     try {
-      // Guarda o actualiza el nombre del RPE antes de generar el documento
       const nombreGuardado = await guardarNombreRpe(rpe, nombreLimpio);
       setNombre(nombreGuardado);
 
@@ -108,6 +116,7 @@ export default function ConciliacionSellos({ rpe, sellos }: Props) {
       });
 
       descargarArchivo(blob, `CONCILIACION_SELLOS_${rpe}.pdf`);
+      void registrarReporte("conciliacion_sellos", rpe);
       setAbierto(false);
     } catch (e) {
       setError(e instanceof Error ? e.message : "No se pudo generar el PDF.");

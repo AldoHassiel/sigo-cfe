@@ -1,13 +1,16 @@
 import { X } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import Modulos from "./Modulos";
-import { CATALOGO } from "@/modulos/catalogo";
+import { modulosPara } from "@/modulos/catalogo";
+import { useAuth } from "@/hooks/useAuth";
 import { useTabs, ID_MODULOS } from "@/hooks/useTabs";
 
 const ESTILO_PANEL = "bg-gray-200/90 p-3 sm:p-6 rounded-b-md rounded-tr-md";
 
 export default function ContenedorTabs() {
-  const { abiertas, activa, abrir, cerrar, setActiva } = useTabs();
+  const { usuario } = useAuth();
+  const modulos = modulosPara(usuario!.rol);
+  const { abiertas, activa, abrir, cerrar, setActiva } = useTabs(modulos);
 
   return (
     <Tabs
@@ -15,7 +18,6 @@ export default function ContenedorTabs() {
       onValueChange={(valor) => setActiva(String(valor))}
       className="w-full gap-0"
     >
-      {/* ---- La barra de pestañas ---- */}
       <TabsList className="bg-transparent p-0 rounded-none gap-0.5 max-w-full flex-wrap justify-start group-data-horizontal/tabs:h-auto *:min-h-8">
         <TabsTrigger
           value={ID_MODULOS}
@@ -25,7 +27,7 @@ export default function ContenedorTabs() {
         </TabsTrigger>
 
         {abiertas.map((id) => {
-          const modulo = CATALOGO.find((m) => m.id === id)!;
+          const modulo = modulos.find((m) => m.id === id)!;
           return (
             <TabsTrigger key={id} value={id}>
               {modulo.titulo}
@@ -45,13 +47,12 @@ export default function ContenedorTabs() {
         })}
       </TabsList>
 
-      {/* ---- El contenido de cada pestaña ---- */}
       <TabsContent value={ID_MODULOS} keepMounted className={ESTILO_PANEL}>
-        <Modulos onAbrir={abrir} />
+        <Modulos modulos={modulos} onAbrir={abrir} />
       </TabsContent>
 
       {abiertas.map((id) => {
-        const { componente: Vista } = CATALOGO.find((m) => m.id === id)!;
+        const { componente: Vista } = modulos.find((m) => m.id === id)!;
         return (
           <TabsContent key={id} value={id} keepMounted className={ESTILO_PANEL}>
             <Vista />

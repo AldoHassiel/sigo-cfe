@@ -7,7 +7,6 @@ import { isAxiosError } from "axios";
 export interface FilaHorasExtras {
   rpe: string;
   horas: string;
-  // null cuando se filtra por una semana
   semanasExcedidas: number | null;
   totalSemanas: number | null;
   excede: boolean;
@@ -16,7 +15,6 @@ export interface FilaHorasExtras {
 function useHorasExtras() {
   const [horasExtras, setHorasExtras] = useState<HorasExtras[]>([]);
   const [filtroRpe, setFiltroRpe] = useState("");
-  // Lunes de la semana elegida (aaaa-mm-dd); null = todas las semanas
   const [filtroSemana, setFiltroSemana] = useState<string | null>(null);
   const [cargando, setCargando] = useState(true);
 
@@ -50,8 +48,6 @@ function useHorasExtras() {
     }
   }
 
-  // Todas las fuentes van en una sola petición: la importación reemplaza
-  // todos los datos, así que mandarlas por separado borraría las anteriores
   async function importarHorasExtras(archivos: File[], textos: string[]) {
     const formData = new FormData();
     archivos.forEach((archivo) => formData.append("archivos", archivo));
@@ -84,7 +80,6 @@ function useHorasExtras() {
 
   function eliminarHoras() {
     setHorasExtras([]);
-    // Limpia los filtros para que se muestre la pantalla de subir archivos
     setFiltroRpe("");
     setFiltroSemana(null);
   }
@@ -93,8 +88,6 @@ function useHorasExtras() {
     obtenerHorasExtras();
   }, []);
 
-  // Con una semana elegida, cada fila muestra solo las horas y el estado de
-  // esa semana; los RPE sin horas en esa semana no aparecen
   const filas: FilaHorasExtras[] = horasExtras
     .filter(
       (horaExtra) =>
@@ -128,10 +121,8 @@ function useHorasExtras() {
       ];
     });
 
-  // RPE sin repetir, ordenados, para las sugerencias del filtro
   const rpes = horasExtras.map((horaExtra) => horaExtra.rpe).sort();
 
-  // Semanas que aparecen en los datos importados, de la más reciente a la más antigua
   const semanas = [
     ...new Set(
       horasExtras.flatMap((horaExtra) =>
