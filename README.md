@@ -1,6 +1,6 @@
-# SIGO CFE
+# Sistema Integral de Gestión Comercial CFE
 
-Aplicación web de **SIGO** (Sistema Integral de Gestión Comercial) para CFE. Permite a los supervisores administrar sellos, medidores y horas extras desde un solo lugar.
+Aplicación web para CFE que permite a los supervisores administrar sellos, medidores y horas extras desde un solo lugar.
 
 ## Índice
 
