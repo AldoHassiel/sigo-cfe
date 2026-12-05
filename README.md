@@ -4,12 +4,30 @@ Aplicación web para CFE que permite a los supervisores administrar sellos, medi
 
 ## Índice
 
+- [Tecnologías](#tecnologías)
 - [Cómo empezar](#cómo-empezar)
   - [Requisitos](#requisitos)
   - [Instalación](#instalación)
   - [Variables de entorno](#variables-de-entorno)
 - [Cómo ejecutarlo](#cómo-ejecutarlo)
 - [Cómo contribuir](#cómo-contribuir)
+
+## Tecnologías
+
+| Tecnología | Uso |
+| --- | --- |
+| [React](https://react.dev/) | Biblioteca de interfaces |
+| [TypeScript](https://www.typescriptlang.org/) | Lenguaje de programación |
+| [Vite](https://vite.dev/) | Servidor de desarrollo y empaquetado |
+| [Tailwind CSS](https://tailwindcss.com/) | Estilos |
+| [shadcn/ui](https://ui.shadcn.com/) | Componentes de interfaz |
+| [React Router](https://reactrouter.com/) | Navegación entre páginas |
+| [Axios](https://axios-http.com/) | Peticiones a la API |
+| [Recharts](https://recharts.org/) | Gráficas |
+| [React Leaflet](https://react-leaflet.js.org/) | Mapas |
+| [React PDF](https://react-pdf.org/) | Generación de PDF |
+| [pnpm](https://pnpm.io/) | Gestión de dependencias |
+| [ESLint](https://eslint.org/) | Linter |
 
 ## Cómo empezar
 
