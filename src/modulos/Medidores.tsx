@@ -41,6 +41,7 @@ export default function Medidores() {
     filtroRpe,
     rpes,
     cargando,
+    error,
     filtrarPorEstado,
     filtrarPorArea,
     filtrarPorRpe,
@@ -56,6 +57,15 @@ export default function Medidores() {
         columnas={["Medidor", "RPE", "Área", "Fecha", "Dias restantes"]}
         filtros={3}
       />
+    );
+  }
+
+  if (error) {
+    return (
+      <div>
+        <h2 className="text-2xl font-bold">Medidores</h2>
+        <p className="mt-5 text-red-600">{error}</p>
+      </div>
     );
   }
 

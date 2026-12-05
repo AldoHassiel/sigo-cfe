@@ -49,6 +49,7 @@ function HorasExtras() {
     rpes,
     semanas,
     cargando,
+    error,
     filtrarPorRpe,
     filtrarPorSemana,
     importarHorasExtras,
@@ -72,6 +73,15 @@ function HorasExtras() {
         filtros={2}
       />
     );
+
+  if (error) {
+    return (
+      <div>
+        <h2 className="text-2xl font-bold">Horas extras</h2>
+        <p className="mt-5 text-red-600">{error}</p>
+      </div>
+    );
+  }
 
   if (!cargando && horasExtras.length == 0) {
     return <SubirHorasExtras onImportar={importarHorasExtras} />;

@@ -1,8 +1,22 @@
 import api from "@/api/api.config";
+import { errorDeApi } from "@/api/errores";
 import type { APIRespuesta } from "@/types/apiRespuesta";
 import type { Medidor } from "@/types/medidores";
-import { isAxiosError } from "axios";
 import { useEffect, useState } from "react";
+
+async function obtenerMedidores(): Promise<Medidor[]> {
+  try {
+    const { data } = await api.get<APIRespuesta<Medidor[]>>("/medidores/");
+
+    if (!data.exito || !data.datos) {
+      throw new Error(data.mensaje || "No se encontraron los medidores.");
+    }
+
+    return data.datos;
+  } catch (error) {
+    throw errorDeApi(error);
+  }
+}
 
 function useMedidores() {
   const [todosLosMedidores, setTodosLosMedidores] = useState<Medidor[]>([]);
@@ -10,35 +24,7 @@ function useMedidores() {
   const [filtroArea, setFiltroArea] = useState<string | null>(null);
   const [filtroRpe, setFiltroRpe] = useState("");
   const [cargando, setCargando] = useState(true);
-
-  async function obtenerMedidores() {
-    try {
-      setCargando(true);
-
-      const peticion = await api.get<APIRespuesta<Medidor[]>>("/medidores/");
-      const datos = peticion.data;
-      const medidores = datos.datos;
-
-      if (!datos.exito || !medidores) {
-        console.error("No se encontraron los medidores");
-        return;
-      }
-
-      setTodosLosMedidores(datos.datos);
-    } catch (error) {
-      if (isAxiosError<APIRespuesta<null>>(error)) {
-        if (error.response) {
-          throw new Error(error.response.data.mensaje);
-        }
-
-        throw new Error("No se pudo conectar con el servidor.");
-      }
-
-      throw error;
-    } finally {
-      setCargando(false);
-    }
-  }
+  const [error, setError] = useState<string | null>(null);
 
   async function subirMedidores(excel: File) {
     const formData = new FormData();
@@ -57,15 +43,7 @@ function useMedidores() {
 
       setTodosLosMedidores(datos.datos);
     } catch (error) {
-      if (isAxiosError<APIRespuesta<null>>(error)) {
-        if (error.response) {
-          throw new Error(error.response.data.mensaje);
-        }
-
-        throw new Error("No se pudo conectar con el servidor.");
-      }
-
-      throw error;
+      throw errorDeApi(error);
     }
   }
 
@@ -88,7 +66,22 @@ function useMedidores() {
   }
 
   useEffect(() => {
-    obtenerMedidores();
+    let cancelado = false;
+
+    obtenerMedidores()
+      .then((lista) => {
+        if (!cancelado) setTodosLosMedidores(lista);
+      })
+      .catch((err: Error) => {
+        if (!cancelado) setError(err.message);
+      })
+      .finally(() => {
+        if (!cancelado) setCargando(false);
+      });
+
+    return () => {
+      cancelado = true;
+    };
   }, []);
 
   const medidores = todosLosMedidores.filter(
@@ -108,6 +101,7 @@ function useMedidores() {
     filtroRpe,
     rpes,
     cargando,
+    error,
     filtrarPorEstado,
     filtrarPorArea: setFiltroArea,
     filtrarPorRpe: setFiltroRpe,

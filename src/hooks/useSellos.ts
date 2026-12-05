@@ -1,8 +1,22 @@
 import api from "@/api/api.config";
+import { errorDeApi } from "@/api/errores";
 import type { APIRespuesta } from "@/types/apiRespuesta";
 import type { Sello } from "@/types/sellos";
-import { isAxiosError } from "axios";
 import { useEffect, useState } from "react";
+
+async function obtenerSellos(): Promise<Sello[]> {
+  try {
+    const { data } = await api.get<APIRespuesta<Sello[]>>("/sellos/");
+
+    if (!data.exito || !data.datos) {
+      throw new Error(data.mensaje || "No se encontraron los sellos.");
+    }
+
+    return data.datos;
+  } catch (error) {
+    throw errorDeApi(error);
+  }
+}
 
 function useSellos() {
   const [todosLosSellos, setTodosLosSellos] = useState<Sello[]>([]);
@@ -10,35 +24,7 @@ function useSellos() {
   const [filtroArea, setFiltroArea] = useState<string | null>(null);
   const [filtroRpe, setFiltroRpe] = useState("");
   const [cargando, setCargando] = useState(true);
-
-  async function obtenerSellos() {
-    try {
-      setCargando(true);
-
-      const peticion = await api.get<APIRespuesta<Sello[]>>("/sellos/");
-      const datos = peticion.data;
-      const sellos = datos.datos;
-
-      if (!datos.exito || !sellos) {
-        console.error("No se encontraron los sellos");
-        return;
-      }
-
-      setTodosLosSellos(sellos);
-    } catch (error) {
-      if (isAxiosError<APIRespuesta<null>>(error)) {
-        if (error.response) {
-          throw new Error(error.response.data.mensaje);
-        }
-
-        throw new Error("No se pudo conectar con el servidor.");
-      }
-
-      throw error;
-    } finally {
-      setCargando(false);
-    }
-  }
+  const [error, setError] = useState<string | null>(null);
 
   async function subirSellos(excel: File) {
     const formData = new FormData();
@@ -57,15 +43,7 @@ function useSellos() {
 
       setTodosLosSellos(datos.datos);
     } catch (error) {
-      if (isAxiosError<APIRespuesta<null>>(error)) {
-        if (error.response) {
-          throw new Error(error.response.data.mensaje);
-        }
-
-        throw new Error("No se pudo conectar con el servidor.");
-      }
-
-      throw error;
+      throw errorDeApi(error);
     }
   }
 
@@ -88,7 +66,22 @@ function useSellos() {
   }
 
   useEffect(() => {
-    obtenerSellos();
+    let cancelado = false;
+
+    obtenerSellos()
+      .then((lista) => {
+        if (!cancelado) setTodosLosSellos(lista);
+      })
+      .catch((err: Error) => {
+        if (!cancelado) setError(err.message);
+      })
+      .finally(() => {
+        if (!cancelado) setCargando(false);
+      });
+
+    return () => {
+      cancelado = true;
+    };
   }, []);
 
   const sellos = todosLosSellos.filter(
@@ -117,6 +110,7 @@ function useSellos() {
     rpeSeleccionado,
     sellosDelRpe,
     cargando,
+    error,
     filtrarPorEstado,
     filtrarPorArea: setFiltroArea,
     filtrarPorRpe: setFiltroRpe,

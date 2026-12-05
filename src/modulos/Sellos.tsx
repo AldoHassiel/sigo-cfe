@@ -46,6 +46,7 @@ export default function Sellos() {
     rpeSeleccionado,
     sellosDelRpe,
     cargando,
+    error,
     filtrarPorEstado,
     filtrarPorArea,
     filtrarPorRpe,
@@ -61,6 +62,15 @@ export default function Sellos() {
         columnas={["Sello", "RPE", "Área", "Fecha", "Dias restantes"]}
         filtros={4}
       />
+    );
+  }
+
+  if (error) {
+    return (
+      <div>
+        <h2 className="text-2xl font-bold">Sellos</h2>
+        <p className="mt-5 text-red-600">{error}</p>
+      </div>
     );
   }
 
