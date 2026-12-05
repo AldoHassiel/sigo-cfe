@@ -29,6 +29,24 @@ export async function listarSupervisores(): Promise<Usuario[]> {
   }
 }
 
+export async function cambiarAdmin(
+  id: number,
+  esAdmin: boolean,
+): Promise<Usuario> {
+  try {
+    const { data } = await api.patch<APIRespuesta<Usuario>>(
+      `/supervisores/${id}/admin`,
+      { es_admin: esAdmin },
+    );
+    return data.datos;
+  } catch (error) {
+    throw new Error(
+      mensajeDeError(error, "No se pudo cambiar el administrador."),
+      { cause: error },
+    );
+  }
+}
+
 export async function crearSupervisor(datos: SupervisorNuevo): Promise<Usuario> {
   try {
     const { data } = await api.post<APIRespuesta<Usuario>>(

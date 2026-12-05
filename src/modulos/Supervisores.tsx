@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { format } from "date-fns";
-import { Copy, KeyRound, UserPlus } from "lucide-react";
-import { crearSupervisor, listarSupervisores } from "@/api/supervisores";
+import { Copy, KeyRound, ShieldCheck, ShieldOff, UserPlus } from "lucide-react";
+import { cambiarAdmin, crearSupervisor, listarSupervisores } from "@/api/supervisores";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -22,6 +22,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { useAuth } from "@/hooks/useAuth";
 import { generarContrasenaTemporal, MINIMO_CONTRASENA } from "@/lib/contrasena";
 import type { Usuario } from "@/types/auth";
 
@@ -34,6 +35,8 @@ export default function Supervisores() {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [dialogoAbierto, setDialogoAbierto] = useState(false);
+  const [porConfirmar, setPorConfirmar] = useState<Usuario | null>(null);
+  const { usuario } = useAuth();
 
   useEffect(() => {
     let cancelado = false;
@@ -56,6 +59,12 @@ export default function Supervisores() {
 
   function agregar(nuevo: Usuario) {
     setSupervisores((prev) => ordenarPorNombre([...prev, nuevo]));
+  }
+
+  function reemplazar(actualizado: Usuario) {
+    setSupervisores((prev) =>
+      prev.map((s) => (s.id === actualizado.id ? actualizado : s)),
+    );
   }
 
   return (
@@ -84,13 +93,15 @@ export default function Supervisores() {
               <TableHead>Nombre</TableHead>
               <TableHead>Correo</TableHead>
               <TableHead>Estado</TableHead>
+              <TableHead>Administrador</TableHead>
               <TableHead>Alta</TableHead>
+              <TableHead className="text-right">Acciones</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {supervisores.length === 0 && (
               <TableRow className="bg-white">
-                <TableCell colSpan={4} className="text-center">
+                <TableCell colSpan={6} className="text-center">
                   Aún no hay supervisores registrados
                 </TableCell>
               </TableRow>
@@ -111,7 +122,37 @@ export default function Supervisores() {
                     <Badge className="bg-green-100 text-green-800">Activo</Badge>
                   )}
                 </TableCell>
+                <TableCell>
+                  {s.es_admin ? (
+                    <Badge className="bg-blue-100 text-blue-800">Sí</Badge>
+                  ) : (
+                    <span className="text-muted-foreground">No</span>
+                  )}
+                </TableCell>
                 <TableCell>{format(new Date(s.creado_en), "dd/MM/yyyy")}</TableCell>
+                <TableCell className="text-right">
+                  {s.es_admin ? (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setPorConfirmar(s)}
+                      disabled={s.id === usuario?.id}
+                      title={
+                        s.id === usuario?.id
+                          ? "No puedes quitarte el administrador a ti mismo"
+                          : undefined
+                      }
+                    >
+                      <ShieldOff />
+                      Quitar administrador
+                    </Button>
+                  ) : (
+                    <Button variant="outline" size="sm" onClick={() => setPorConfirmar(s)}>
+                      <ShieldCheck />
+                      Hacer administrador
+                    </Button>
+                  )}
+                </TableCell>
               </TableRow>
             ))}
           </TableBody>
@@ -123,7 +164,99 @@ export default function Supervisores() {
         onCerrar={() => setDialogoAbierto(false)}
         onCreado={agregar}
       />
+
+      <DialogoConfirmarAdmin
+        supervisor={porConfirmar}
+        onCerrar={() => setPorConfirmar(null)}
+        onActualizado={reemplazar}
+      />
     </div>
+  );
+}
+
+interface PropsConfirmarAdmin {
+  supervisor: Usuario | null;
+  onCerrar: () => void;
+  onActualizado: (supervisor: Usuario) => void;
+}
+
+function DialogoConfirmarAdmin({
+  supervisor,
+  onCerrar,
+  onActualizado,
+}: PropsConfirmarAdmin) {
+  const [enviando, setEnviando] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [mostrado, setMostrado] = useState<Usuario | null>(supervisor);
+
+  if (supervisor && supervisor !== mostrado) setMostrado(supervisor);
+
+  const quitar = mostrado?.es_admin ?? false;
+
+  function cerrar() {
+    if (enviando) return;
+    setError(null);
+    onCerrar();
+  }
+
+  async function confirmar() {
+    if (!mostrado) return;
+    setError(null);
+    setEnviando(true);
+
+    try {
+      onActualizado(await cambiarAdmin(mostrado.id, !quitar));
+      onCerrar();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "No se pudo cambiar el administrador.");
+    } finally {
+      setEnviando(false);
+    }
+  }
+
+  return (
+    <Dialog open={supervisor !== null} onOpenChange={(abrir) => !abrir && cerrar()}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{quitar ? "Quitar administrador" : "Hacer administrador"}</DialogTitle>
+          <DialogDescription>
+            {quitar ? (
+              <>
+                <strong>{mostrado?.nombre}</strong> dejará de poder crear supervisores,
+                cambiar administradores y ver el monitoreo. Seguirá siendo supervisor.
+              </>
+            ) : (
+              <>
+                <strong>{mostrado?.nombre}</strong> podrá crear supervisores, cambiar
+                administradores y ver el monitoreo. Seguirá apareciendo como supervisor.
+              </>
+            )}
+          </DialogDescription>
+        </DialogHeader>
+
+        <p>¿Deseas continuar?</p>
+
+        {error && <p className="text-sm text-red-600">{error}</p>}
+
+        <DialogFooter>
+          <Button variant="outline" onClick={cerrar} disabled={enviando}>
+            Cancelar
+          </Button>
+          <Button
+            onClick={confirmar}
+            disabled={enviando}
+            className={
+              quitar
+                ? "bg-red-600 text-white hover:bg-red-700"
+                : "bg-green-600 text-white hover:bg-green-700"
+            }
+          >
+            {enviando && <Spinner />}
+            {enviando ? "Guardando..." : quitar ? "Quitar administrador" : "Hacer administrador"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
 

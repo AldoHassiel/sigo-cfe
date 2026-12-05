@@ -5,6 +5,7 @@ export interface Usuario {
   nombre: string;
   correo: string;
   rol: Rol;
+  es_admin: boolean;
   activo: boolean;
   debe_cambiar_contrasena: boolean;
   creado_en: string;

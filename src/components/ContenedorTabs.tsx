@@ -9,7 +9,7 @@ const ESTILO_PANEL = "bg-gray-200/90 p-3 sm:p-6 rounded-b-md rounded-tr-md";
 
 export default function ContenedorTabs() {
   const { usuario } = useAuth();
-  const modulos = modulosPara(usuario!.rol);
+  const modulos = modulosPara(usuario!);
   const { abiertas, activa, abrir, cerrar, setActiva } = useTabs(modulos);
 
   return (

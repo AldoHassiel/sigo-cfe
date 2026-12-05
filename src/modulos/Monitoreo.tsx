@@ -38,6 +38,8 @@ const ETIQUETA_TIPO: Record<TipoEvento, string> = {
   correo_cambiado: "Cambio de correo",
   nombre_cambiado: "Cambio de nombre",
   supervisor_creado: "Supervisor creado",
+  admin_otorgado: "Administrador otorgado",
+  admin_retirado: "Administrador retirado",
   importacion_sellos: "Importación de sellos",
   importacion_medidores: "Importación de medidores",
   importacion_horas_extras: "Importación de horas extras",

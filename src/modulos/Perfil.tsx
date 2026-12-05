@@ -24,6 +24,7 @@ export default function Perfil() {
         <h2 className="text-2xl font-bold">Mi perfil</h2>
         <span className="text-muted-foreground">
           {usuario.nombre} · {usuario.correo} · {ETIQUETA_ROL[usuario.rol]}
+          {usuario.rol === "supervisor" && usuario.es_admin && " · Administrador"}
         </span>
       </div>
 

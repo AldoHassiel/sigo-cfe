@@ -1,18 +1,9 @@
 import type { ComponentType } from "react";
 import type { LucideIcon } from "lucide-react";
-import {
-  Activity,
-  CircleUser,
-  Clock,
-  Gauge,
-  Map as MapIcon,
-  Lock,
-  Users,
-} from "lucide-react";
-import type { Rol } from "@/types/auth";
+import { Activity, CircleUser, Clock, Gauge, Lock, Users } from "lucide-react";
+import type { Usuario } from "@/types/auth";
 import Sellos from "./Sellos";
 import Medidores from "./Medidores";
-import Mapas from "./Mapas";
 import HorasExtras from "./HorasExtras";
 import Supervisores from "./Supervisores";
 import Perfil from "./Perfil";
@@ -23,7 +14,7 @@ export interface Modulo {
   titulo: string;
   Icono: LucideIcon;
   componente: ComponentType;
-  roles?: Rol[];
+  soloAdmin?: boolean;
 }
 
 export const CATALOGO: Modulo[] = [
@@ -40,18 +31,18 @@ export const CATALOGO: Modulo[] = [
     titulo: "Supervisores",
     Icono: Users,
     componente: Supervisores,
-    roles: ["admin"],
+    soloAdmin: true,
   },
   {
     id: "monitoreo",
     titulo: "Monitoreo",
     Icono: Activity,
     componente: Monitoreo,
-    roles: ["admin"],
+    soloAdmin: true,
   },
   { id: "perfil", titulo: "Mi perfil", Icono: CircleUser, componente: Perfil },
 ];
 
-export function modulosPara(rol: Rol): Modulo[] {
-  return CATALOGO.filter((m) => !m.roles || m.roles.includes(rol));
+export function modulosPara(usuario: Usuario): Modulo[] {
+  return CATALOGO.filter((m) => !m.soloAdmin || usuario.es_admin);
 }

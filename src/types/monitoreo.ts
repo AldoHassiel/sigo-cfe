@@ -5,6 +5,8 @@ export type TipoEvento =
   | "correo_cambiado"
   | "nombre_cambiado"
   | "supervisor_creado"
+  | "admin_otorgado"
+  | "admin_retirado"
   | "importacion_sellos"
   | "importacion_medidores"
   | "importacion_horas_extras"
