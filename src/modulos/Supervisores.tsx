@@ -1,7 +1,19 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { format } from "date-fns";
-import { Copy, KeyRound, ShieldCheck, ShieldOff, UserPlus } from "lucide-react";
-import { cambiarAdmin, crearSupervisor, listarSupervisores } from "@/api/supervisores";
+import {
+  Copy,
+  KeyRound,
+  ShieldCheck,
+  ShieldOff,
+  Trash2,
+  UserPlus,
+} from "lucide-react";
+import {
+  cambiarAdmin,
+  crearSupervisor,
+  eliminarSupervisor,
+  listarSupervisores,
+} from "@/api/supervisores";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -36,6 +48,7 @@ export default function Supervisores() {
   const [error, setError] = useState<string | null>(null);
   const [dialogoAbierto, setDialogoAbierto] = useState(false);
   const [porConfirmar, setPorConfirmar] = useState<Usuario | null>(null);
+  const [porEliminar, setPorEliminar] = useState<Usuario | null>(null);
   const { usuario } = useAuth();
 
   useEffect(() => {
@@ -59,6 +72,10 @@ export default function Supervisores() {
 
   function agregar(nuevo: Usuario) {
     setSupervisores((prev) => ordenarPorNombre([...prev, nuevo]));
+  }
+
+  function quitar(id: number) {
+    setSupervisores((prev) => prev.filter((s) => s.id !== id));
   }
 
   function reemplazar(actualizado: Usuario) {
@@ -119,7 +136,9 @@ export default function Supervisores() {
                       Contraseña temporal
                     </Badge>
                   ) : (
-                    <Badge className="bg-green-100 text-green-800">Activo</Badge>
+                    <Badge className="bg-green-100 text-green-800">
+                      Activo
+                    </Badge>
                   )}
                 </TableCell>
                 <TableCell>
@@ -129,29 +148,52 @@ export default function Supervisores() {
                     <span className="text-muted-foreground">No</span>
                   )}
                 </TableCell>
-                <TableCell>{format(new Date(s.creado_en), "dd/MM/yyyy")}</TableCell>
-                <TableCell className="text-right">
-                  {s.es_admin ? (
+                <TableCell>
+                  {format(new Date(s.creado_en), "dd/MM/yyyy")}
+                </TableCell>
+                <TableCell>
+                  <div className="flex justify-end gap-2">
+                    {s.es_admin ? (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setPorConfirmar(s)}
+                        disabled={s.id === usuario?.id}
+                        title={
+                          s.id === usuario?.id
+                            ? "No puedes quitarte el administrador a ti mismo"
+                            : undefined
+                        }
+                      >
+                        <ShieldOff />
+                        Quitar administrador
+                      </Button>
+                    ) : (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setPorConfirmar(s)}
+                      >
+                        <ShieldCheck />
+                        Hacer administrador
+                      </Button>
+                    )}
                     <Button
                       variant="outline"
                       size="sm"
-                      onClick={() => setPorConfirmar(s)}
+                      onClick={() => setPorEliminar(s)}
                       disabled={s.id === usuario?.id}
                       title={
                         s.id === usuario?.id
-                          ? "No puedes quitarte el administrador a ti mismo"
+                          ? "No puedes eliminarte a ti mismo"
                           : undefined
                       }
+                      className="text-red-600 hover:bg-red-50 hover:text-red-700"
                     >
-                      <ShieldOff />
-                      Quitar administrador
+                      <Trash2 />
+                      Eliminar
                     </Button>
-                  ) : (
-                    <Button variant="outline" size="sm" onClick={() => setPorConfirmar(s)}>
-                      <ShieldCheck />
-                      Hacer administrador
-                    </Button>
-                  )}
+                  </div>
                 </TableCell>
               </TableRow>
             ))}
@@ -169,6 +211,12 @@ export default function Supervisores() {
         supervisor={porConfirmar}
         onCerrar={() => setPorConfirmar(null)}
         onActualizado={reemplazar}
+      />
+
+      <DialogoEliminarSupervisor
+        supervisor={porEliminar}
+        onCerrar={() => setPorEliminar(null)}
+        onEliminado={quitar}
       />
     </div>
   );
@@ -208,27 +256,38 @@ function DialogoConfirmarAdmin({
       onActualizado(await cambiarAdmin(mostrado.id, !quitar));
       onCerrar();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "No se pudo cambiar el administrador.");
+      setError(
+        err instanceof Error
+          ? err.message
+          : "No se pudo cambiar el administrador.",
+      );
     } finally {
       setEnviando(false);
     }
   }
 
   return (
-    <Dialog open={supervisor !== null} onOpenChange={(abrir) => !abrir && cerrar()}>
+    <Dialog
+      open={supervisor !== null}
+      onOpenChange={(abrir) => !abrir && cerrar()}
+    >
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{quitar ? "Quitar administrador" : "Hacer administrador"}</DialogTitle>
+          <DialogTitle>
+            {quitar ? "Quitar administrador" : "Hacer administrador"}
+          </DialogTitle>
           <DialogDescription>
             {quitar ? (
               <>
-                <strong>{mostrado?.nombre}</strong> dejará de poder crear supervisores,
-                cambiar administradores y ver el monitoreo. Seguirá siendo supervisor.
+                <strong>{mostrado?.nombre}</strong> dejará de poder crear
+                supervisores, cambiar administradores y ver el monitoreo.
+                Seguirá siendo supervisor.
               </>
             ) : (
               <>
-                <strong>{mostrado?.nombre}</strong> podrá crear supervisores, cambiar
-                administradores y ver el monitoreo. Seguirá apareciendo como supervisor.
+                <strong>{mostrado?.nombre}</strong> podrá crear supervisores,
+                cambiar administradores y ver el monitoreo. Seguirá apareciendo
+                como supervisor.
               </>
             )}
           </DialogDescription>
@@ -252,7 +311,92 @@ function DialogoConfirmarAdmin({
             }
           >
             {enviando && <Spinner />}
-            {enviando ? "Guardando..." : quitar ? "Quitar administrador" : "Hacer administrador"}
+            {enviando
+              ? "Guardando..."
+              : quitar
+                ? "Quitar administrador"
+                : "Hacer administrador"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+interface PropsEliminar {
+  supervisor: Usuario | null;
+  onCerrar: () => void;
+  onEliminado: (id: number) => void;
+}
+
+function DialogoEliminarSupervisor({
+  supervisor,
+  onCerrar,
+  onEliminado,
+}: PropsEliminar) {
+  const [enviando, setEnviando] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [mostrado, setMostrado] = useState<Usuario | null>(supervisor);
+
+  if (supervisor && supervisor !== mostrado) setMostrado(supervisor);
+
+  function cerrar() {
+    if (enviando) return;
+    setError(null);
+    onCerrar();
+  }
+
+  async function confirmar() {
+    if (!mostrado) return;
+    setError(null);
+    setEnviando(true);
+
+    try {
+      await eliminarSupervisor(mostrado.id);
+      onEliminado(mostrado.id);
+      onCerrar();
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "No se pudo eliminar el supervisor.",
+      );
+    } finally {
+      setEnviando(false);
+    }
+  }
+
+  return (
+    <Dialog
+      open={supervisor !== null}
+      onOpenChange={(abrir) => !abrir && cerrar()}
+    >
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Eliminar supervisor</DialogTitle>
+          <DialogDescription>
+            <strong>{mostrado?.nombre}</strong> ({mostrado?.correo}) ya no podrá
+            iniciar sesión y dejará de aparecer en la lista.
+          </DialogDescription>
+        </DialogHeader>
+
+        <p>
+          ¿Deseas eliminarlo? Esta acción no se puede deshacer desde la página.
+        </p>
+
+        {error && <p className="text-sm text-red-600">{error}</p>}
+
+        <DialogFooter>
+          <Button variant="outline" onClick={cerrar} disabled={enviando}>
+            Cancelar
+          </Button>
+          <Button
+            onClick={confirmar}
+            disabled={enviando}
+            className="bg-red-600 text-white hover:bg-red-700"
+          >
+            {enviando && <Spinner />}
+            {enviando ? "Eliminando..." : "Eliminar"}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -269,12 +413,15 @@ interface PropsDialogo {
 function DialogoNuevoSupervisor({ abierto, onCerrar, onCreado }: PropsDialogo) {
   const [nombre, setNombre] = useState("");
   const [correo, setCorreo] = useState("");
-  const [contrasena, setContrasena] = useState(() => generarContrasenaTemporal());
+  const [contrasena, setContrasena] = useState(() =>
+    generarContrasenaTemporal(),
+  );
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [creado, setCreado] = useState<{ correo: string; contrasena: string } | null>(
-    null,
-  );
+  const [creado, setCreado] = useState<{
+    correo: string;
+    contrasena: string;
+  } | null>(null);
   const [copiado, setCopiado] = useState(false);
 
   function reiniciar() {
@@ -296,7 +443,9 @@ function DialogoNuevoSupervisor({ abierto, onCerrar, onCreado }: PropsDialogo) {
     e.preventDefault();
 
     if (contrasena.length < MINIMO_CONTRASENA) {
-      setError(`La contraseña debe tener al menos ${MINIMO_CONTRASENA} caracteres.`);
+      setError(
+        `La contraseña debe tener al menos ${MINIMO_CONTRASENA} caracteres.`,
+      );
       return;
     }
 
@@ -312,7 +461,9 @@ function DialogoNuevoSupervisor({ abierto, onCerrar, onCreado }: PropsDialogo) {
       onCreado(nuevo);
       setCreado({ correo: nuevo.correo, contrasena });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "No se pudo crear el supervisor.");
+      setError(
+        err instanceof Error ? err.message : "No se pudo crear el supervisor.",
+      );
     } finally {
       setEnviando(false);
     }
@@ -330,7 +481,8 @@ function DialogoNuevoSupervisor({ abierto, onCerrar, onCreado }: PropsDialogo) {
     }
   }
 
-  const completo = nombre.trim() !== "" && correo.trim() !== "" && contrasena !== "";
+  const completo =
+    nombre.trim() !== "" && correo.trim() !== "" && contrasena !== "";
 
   return (
     <Dialog open={abierto} onOpenChange={(abrir) => !abrir && cerrar()}>
@@ -368,7 +520,8 @@ function DialogoNuevoSupervisor({ abierto, onCerrar, onCreado }: PropsDialogo) {
             <DialogHeader>
               <DialogTitle>Nuevo supervisor</DialogTitle>
               <DialogDescription>
-                Se le asignará una contraseña temporal que deberá cambiar al entrar.
+                Se le asignará una contraseña temporal que deberá cambiar al
+                entrar.
               </DialogDescription>
             </DialogHeader>
 
@@ -428,14 +581,20 @@ function DialogoNuevoSupervisor({ abierto, onCerrar, onCreado }: PropsDialogo) {
                 </Button>
               </div>
               <p className="text-xs text-muted-foreground">
-                Mínimo {MINIMO_CONTRASENA} caracteres. Puedes editarla o generar otra.
+                Mínimo {MINIMO_CONTRASENA} caracteres. Puedes editarla o generar
+                otra.
               </p>
             </div>
 
             {error && <p className="text-sm text-red-600">{error}</p>}
 
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={cerrar} disabled={enviando}>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={cerrar}
+                disabled={enviando}
+              >
                 Cancelar
               </Button>
               <Button
