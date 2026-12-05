@@ -29,7 +29,6 @@ export interface Modulo {
 export const CATALOGO: Modulo[] = [
   { id: "sellos", titulo: "Sellos", Icono: Lock, componente: Sellos },
   { id: "medidores", titulo: "Medidores", Icono: Gauge, componente: Medidores },
-  { id: "mapas", titulo: "Mapas", Icono: MapIcon, componente: Mapas },
   {
     id: "horas-extras",
     titulo: "Horas Extras",
