@@ -53,7 +53,7 @@ export function TablaSkeleton({ columnas, filas = 8, className }: PropsTabla) {
           <TableRow key={fila} className="bg-white hover:bg-white">
             {columnas.map((columna, i) => (
               <TableCell key={columna}>
-                <Skeleton className={cn("h-4", ANCHOS[(fila + i) % ANCHOS.length])} />
+                <Skeleton className={cn("h-4 bg-green-100", ANCHOS[(fila + i) % ANCHOS.length])} />
               </TableCell>
             ))}
           </TableRow>
@@ -93,7 +93,7 @@ export function ModuloSkeleton({
         >
           <p className="font-bold">Filtros</p>
           {Array.from({ length: filtros }, (_, i) => (
-            <Skeleton key={i} className="h-8 w-36 bg-white/70" />
+            <Skeleton key={i} className="h-8 w-36 bg-green-100" />
           ))}
         </div>
       </div>
