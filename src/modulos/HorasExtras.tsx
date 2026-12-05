@@ -1,4 +1,3 @@
-import { Spinner } from "@/components/ui/spinner";
 import useHorasExtras from "@/hooks/useHorasExtras";
 import {
   Table,
@@ -13,6 +12,9 @@ import { CloudUploadIcon } from "lucide-react";
 import { addDays, format, parseISO } from "date-fns";
 import FiltroRpe from "@/components/FiltroRpe";
 import SubirHorasExtras from "@/components/SubirHorasExtras";
+import Leyenda from "@/components/Leyenda";
+import { LEYENDA_HORAS } from "@/lib/leyendas";
+import { ModuloSkeleton } from "@/components/TablaSkeleton";
 import {
   Select,
   SelectContent,
@@ -63,9 +65,12 @@ function HorasExtras() {
 
   if (cargando)
     return (
-      <div className="grid place-items-center">
-        <Spinner className="size-10 text-green-600" />
-      </div>
+      <ModuloSkeleton
+        leyenda={LEYENDA_HORAS}
+        titulo="Horas extras"
+        columnas={["RPE", "Horas totales", "Semanas excedidas", "Estado"]}
+        filtros={2}
+      />
     );
 
   if (!cargando && horasExtras.length == 0) {
@@ -77,17 +82,7 @@ function HorasExtras() {
       <div className="flex flex-wrap justify-between items-center gap-3">
         <h2 className="text-2xl font-bold">Horas extras</h2>
 
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
-          <div className="flex items-center gap-1">
-            <span className="block w-3 h-3 bg-red-500 rounded-full" />
-            <span>Excede</span>
-          </div>
-
-          <div className="flex items-center gap-1">
-            <span className="block w-3 h-3 bg-white rounded-full" />
-            <span>Normal</span>
-          </div>
-        </div>
+        <Leyenda elementos={LEYENDA_HORAS} />
 
         <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto">
           <p className="font-bold">Filtros</p>

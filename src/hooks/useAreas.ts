@@ -1,42 +1,10 @@
-import api from "@/api/api.config";
-import type { APIRespuesta } from "@/types/apiRespuesta";
-import type { Area } from "@/types/areas";
-import { isAxiosError } from "axios";
-import { useEffect, useState } from "react";
+import { useContext } from "react";
+import { CatalogosContext } from "@/context/CatalogosContext";
 
 function useAreas() {
-  const [areas, setAreas] = useState<Area[]>([]);
-  const [cargando, setCargando] = useState(true);
-
-  async function obtenerAreas() {
-    try {
-      setCargando(true);
-
-      const peticion = await api.get<APIRespuesta<Area[]>>("/areas/");
-      const datos = peticion.data;
-
-      if (!datos.exito || !datos.datos) {
-        console.error("No se encontraron las áreas");
-        return;
-      }
-
-      setAreas(datos.datos);
-    } catch (error) {
-      if (isAxiosError<APIRespuesta<null>>(error) && error.response) {
-        console.error(error.response.data.mensaje);
-      } else {
-        console.error("No se pudieron obtener las áreas: " + error);
-      }
-    } finally {
-      setCargando(false);
-    }
-  }
-
-  useEffect(() => {
-    obtenerAreas();
-  }, []);
-
-  return { areas, cargando };
+  const valor = useContext(CatalogosContext);
+  if (!valor) throw new Error("useAreas debe usarse dentro de <CatalogosProvider>");
+  return { areas: valor.areas, cargando: valor.cargandoAreas };
 }
 
 export default useAreas;

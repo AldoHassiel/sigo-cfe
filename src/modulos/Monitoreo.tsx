@@ -12,7 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Spinner } from "@/components/ui/spinner";
+import { TablaSkeleton } from "@/components/TablaSkeleton";
 import {
   Table,
   TableBody,
@@ -210,9 +210,11 @@ export default function Monitoreo() {
       {resultado?.error && !cargando ? (
         <p className="mt-5 text-red-600">{resultado.error}</p>
       ) : !datos ? (
-        <div className="grid place-items-center py-10">
-          <Spinner className="size-10 text-green-600" />
-        </div>
+        <TablaSkeleton
+          columnas={["Fecha", "Nivel", "Evento", "Usuario", "Descripción", "IP"]}
+          filas={10}
+          className="mt-5"
+        />
       ) : (
         <>
           <Table className={`mt-5 ${cargando ? "opacity-60" : ""}`}>

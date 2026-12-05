@@ -3,6 +3,7 @@ import ContenedorTabs from "./components/ContenedorTabs";
 import TarjetaLogin from "./components/auth/TarjetaLogin";
 import DialogoCambioContrasena from "./components/auth/DialogoCambioContrasena";
 import AuthProvider from "./context/AuthProvider";
+import CatalogosProvider from "./context/CatalogosProvider";
 import { Spinner } from "./components/ui/spinner";
 import { useAuth } from "./hooks/useAuth";
 
@@ -20,12 +21,12 @@ function Contenido() {
   if (!usuario) return <TarjetaLogin />;
 
   return (
-    <>
+    <CatalogosProvider habilitado={!usuario.debe_cambiar_contrasena}>
       <ContenedorTabs
         key={usuario.debe_cambiar_contrasena ? "pendiente" : "lista"}
       />
       <DialogoCambioContrasena />
-    </>
+    </CatalogosProvider>
   );
 }
 

@@ -1,6 +1,9 @@
 import FiltroArea from "@/components/FiltroArea";
 import FiltroRpe from "@/components/FiltroRpe";
 import SubirExcel from "@/components/SubirExcel";
+import Leyenda from "@/components/Leyenda";
+import { LEYENDA_VENCIMIENTO } from "@/lib/leyendas";
+import { ModuloSkeleton } from "@/components/TablaSkeleton";
 import {
   Select,
   SelectContent,
@@ -8,7 +11,6 @@ import {
   SelectValue,
   SelectItem,
 } from "@/components/ui/select";
-import { Spinner } from "@/components/ui/spinner";
 import {
   Table,
   TableBody,
@@ -48,9 +50,12 @@ export default function Medidores() {
 
   if (cargando) {
     return (
-      <div className="grid place-items-center">
-        <Spinner className="size-10 text-green-600" />
-      </div>
+      <ModuloSkeleton
+        leyenda={LEYENDA_VENCIMIENTO}
+        titulo="Medidores"
+        columnas={["Medidor", "RPE", "Área", "Fecha", "Dias restantes"]}
+        filtros={3}
+      />
     );
   }
 
@@ -69,22 +74,7 @@ export default function Medidores() {
       <div className="flex flex-wrap justify-between items-center gap-3">
         <h2 className="font-bold text-2xl">Medidores</h2>
 
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
-          <div className="flex items-center gap-1">
-            <span className="block w-3 h-3 bg-red-500 rounded-full" />
-            <span>Vencidos</span>
-          </div>
-
-          <div className="flex items-center gap-1">
-            <span className="block w-3 h-3 bg-orange-400 rounded-full" />
-            <span>Por vencer</span>
-          </div>
-
-          <div className="flex items-center gap-1">
-            <span className="block w-3 h-3 bg-white rounded-full" />
-            <span>A tiempo</span>
-          </div>
-        </div>
+        <Leyenda elementos={LEYENDA_VENCIMIENTO} />
 
         <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto">
           <p className="font-bold">Filtros</p>

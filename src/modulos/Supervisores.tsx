@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
+import { TablaSkeleton } from "@/components/TablaSkeleton";
 import {
   Table,
   TableBody,
@@ -98,9 +99,11 @@ export default function Supervisores() {
       </div>
 
       {cargando ? (
-        <div className="grid place-items-center py-10">
-          <Spinner className="size-10 text-green-600" />
-        </div>
+        <TablaSkeleton
+          columnas={["Nombre", "Correo", "Estado", "Administrador", "Alta", "Acciones"]}
+          filas={4}
+          className="mt-5"
+        />
       ) : error ? (
         <p className="mt-5 text-red-600">{error}</p>
       ) : (
